@@ -11,6 +11,7 @@ Where sitesOrg, sites and securityPolicy describe the sites and the relationship
 
 # Organization building script
 
+`
 /*
  * Describes organization services
  */
@@ -112,9 +113,11 @@ var securityPolicy = {
     "ServiceInstructor": ["user6"]
   }
 };
+`
 
 # Application initialization
 
+`
 <import resource="classpath:/alfresco/extension/com/bluexml/alfresco/yamma/common/yamma-env.js">
 <import resource="/Company Home/Data Dictionary/Scripts/BlueDolmen-organization.js">
 
@@ -242,4 +245,4 @@ initTrays(sites);
 initGroups(sites);
 deleteGroups(sites);
 initSecurityPolicy(securityPolicy);
-
+`
