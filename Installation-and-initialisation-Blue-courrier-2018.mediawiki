@@ -4,7 +4,134 @@ References : https://redmine.bluedolmen.com/boards/4/topics/31?r=33
 https://github.com/bluedolmen/App-blue-courrier/issues/1#issuecomment-394250036
 
 
-link to google docs full documentation:
+link to google docs full documentation with screen shots:
 
 https://docs.google.com/document/d/1wysyNGnUFTsPX6SJwyMQBF5hCKOKQwe0hZ15ot9Ctdw/edit?usp=sharing
 
+PASTED text: from above link:
+
+Bluecourrier installation
+Guidance from Jean-Christophe KERMAGORET in "quotes"
+References : https://redmine.bluedolmen.com/boards/4/topics/31?r=33
+https://github.com/bluedolmen/App-blue-courrier/issues/1#issuecomment-394250036
+
+
+Download files/fichiers: 
+1. alfresco-community-installer-201707-win-x64.exe (note: Version 2017 07 specifically)
+
+2. amps-bluecourrier-community-2.1-alf5.1-96b19add
+
+Installation
+Install Alfresco community edition.
+
+"If you use bluecourrier-2.1-alf5.1-, you MUST use Alfresco CE 5.1, which is 201707 for example (but not the last one 201711 and the others (2018) which are Alfresco CE 6)"
+
+Once Alfresco installation completes you will find the Alfresco community manager tool in your start menu, which allows you to start and stop the Tomcat server and the postgresql server.
+
+Before installing the amps you MUST stop the server services
+
+
+Then you must unzip the amps files from amps-bluecourrier-community-2.1-alf5.1-96b19add.zip and copy/paste these files into their respective folders under the Alfresco instalation directory.
+“So:
+stop alfresco and check it is stopped
+just copy files in amps and amps_share from the bluecourrier archive
+remove tomcat/webapps/alfresco and tomcat/webapps/share (folders)
+alfresco.war and share.war must still be there
+run bin/apply_amps.bat -force
+You don't need to configure gs.exe in this last BlueCourrier version but you must configure the other information in alfresco-global.properties:”
+ds.worker.remote.enableUnsecureCommunication=true
+Image of file copy example to /amps
+
+
+
+
+
+
+remove tomcat/webapps/alfresco and tomcat/webapps/share (folders)
+
+
+
+With the servers STOPPED, open a terminal window cmd.exe with admin privileges and go to c:/alfresco-community/bin and run apply_amps.bat -force
+
+
+
+The alfresco and share folders are recreated
+
+Ensure the servers are stopped and navigate to ...tomcat/shared/classes/alfresco-global.properties
+
+ Open this file in a text editor and add the line: ds.worker.remote.enableUnsecureCommunication=true
+
+to the end of the file : like so,
+
+
+Start the servers with the Alfresco Community Manager Tool and open your browser to:
+http://localhost:8080/share/page/yamma
+
+After a certain time of initialisation, Blue courrier should be available.
+
+Now go to the Administration menu
+
+
+Which will open the page: http://localhost:8080/share/page/yamma-admin
+
+Where you can access the initialisation menu.
+Here’s a recap of what we’ve done and what I did, except I encountered an error in the initialisation:
+UPDATE: Hi. I've completely uninstalled and done a full re-install from scratch (without any antivirus) to verify the instalation and the needed steps. 
+Here is what I did.
+1. install alfresco-community 201707 64bit (using installer in English) and set an admin password. OK
+2. started the tomcat and postgres using the manager tool.OK
+3. opened alfresco-community in browser and logged in OK
+4. closed browser, stopped tomcat using task explorer (error from manager tool) and stopped postgres.OK
+5. Copied amps from BlueCourrier download into respective folders. OK
+6. deleted folders /share and /slfresco from tomcat/webapps/...., verified alfresco.war and share.war in this folder.
+7. cmd with admin privileges, ran alfresco-community/bin/apply_amps.bat -force OK
+8. edited tomcat/shared/classes/alfresco-global.properties to add line ds.worker.remote.enableUnsecureCommunication=true at end of file., save and close. OK
+9. start tomcat and postgres using manager OK
+10. open browser to share/page/yamma - Blue courrier opens OK
+11. Click admin button and administration to view/yamma-admin.
+12. start initialisation tool. Click initialisation du site du Blue Courrier: Error inconnue.
+
+JCK replied;
+Hello jeremy,
+first, thanks for your effort. You are brave and you'll be victorious ;-)
+If you look into your share.log, you will notice the following :
+2018-05-23 14:16:12,249 INFO  [org.springframework.extensions.webscripts.servlet.CSRFFilter] [http-apr-8080-exec-12] Possible CSRF attack noted when comparing token in session and request header. Request: POST /share/service/modules/create-site
+2018-05-23 14:16:14,580 ERROR [org.alfresco.web.site] [http-apr-8080-exec-12] javax.servlet.ServletException: Possible CSRF attack noted when comparing token in session and request header. Request: POST /share/service/modules/create-site
+
+
+To avoid this error and use BlueCourrier, you just need to comment the CSRF part into $ALFRESCO_HOME/tomcat/shared/classes/web-extension/share-config-custom.xml :
+  <!-- Disable the CSRF Token Filter -->
+   <config evaluator="string-compare" condition="CSRFPolicy" replace="true">
+      <filter/>
+   </config>
+
+
+Comment these lines :
+  <!-- Disable the CSRF Token Filter -->
+   <!--
+   <config evaluator="string-compare" condition="CSRFPolicy" replace="true">
+      <filter/>
+   </config>
+   -->
+
+
+Stop and restart, you should reach the next level :-)
+JC
+
+I still had first step initialistation error so JCK advised to delete the BlueCourrier site under Alfresco admin (not yamma admin) and recreate it.
+Go to Alfresco Share (not yamma) and create a site with the following information :
+Title : BlueCourrier Configuration Site
+Name : bluecourrier
+Type : public
+The title is what you want but the name MUST be bluecourrier and PUBLIC
+Once it's done, just go back to yamma-admin and reload the page. The first item should be green and you can continue.
+Update: I used Alfresco-share dashboard to access myfiles and deleted the folders for** bluecourrier** and the site.
+I then reloaded yamma-admin and as you stated the 1st initialisation item was in fact green (yippee!)
+I continued down the list of initialisations and, as shown in the image, all is OK
+
+
+
+
+So now we should be able to complete the administrator initialisation page:
+
+At this point Blue courrier is correctly initialised in Alfresco and we can begin adding users and groups manually under Alfresco admin.
