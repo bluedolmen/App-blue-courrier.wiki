@@ -1,0 +1,5 @@
+Bluecourrier installation
+Guidance from Jean-Christophe KERMAGORET in "quotes"
+References : https://redmine.bluedolmen.com/boards/4/topics/31?r=33
+https://github.com/bluedolmen/App-blue-courrier/issues/1#issuecomment-394250036
+
